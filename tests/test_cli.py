@@ -30,7 +30,8 @@ class CliTest(unittest.TestCase):
 
     def test_docker_boundary(self):
         with TemporaryDirectory() as tmp, patch('dfcommunity.__main__.check_command',
-                                                  return_value=(True,'')) as invoke:
+                                                  return_value=(True,'')) as invoke, \
+             patch('dfcommunity.__main__.subprocess.run', return_value=subprocess.CompletedProcess([], 0)):
             root=Path(tmp)
             def check(work, cmd):
                 self.assertIn('--network=none',cmd)
@@ -54,6 +55,8 @@ class CliTest(unittest.TestCase):
             demo.init(src)
             with patch('dfcommunity.github.issue',return_value=('example/example',demo.TITLE,demo.TASK)), \
                  patch('dfcommunity.github.publish') as pub, \
+                 patch('dfcommunity.__main__.docker_image', return_value=dict(
+                     reference='python:3.12-slim', id='sha256:' + 'a' * 64, repo_digests=[])), \
                  patch('dfcommunity.__main__.docker_check',return_value=(True,'6 tests passed')), \
                  patch('dfcommunity.model.Model.request', side_effect=[
                     {'padding.py':'def pad(value, width):\n    return str(value).zfill(width)\n'},

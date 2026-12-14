@@ -3,6 +3,7 @@
 from base64 import b64encode
 from hashlib import sha256
 from html import escape
+import json
 import re
 
 
@@ -82,14 +83,17 @@ def _hash(text):
 
 def _attempt(item, latest):
     checks, review = item["checks"], item["review"]
-    color = {"passed": "ok", "approved": "ok", "failed": "bad", "rejected": "bad"}
+    color = {"passed": "ok", "approved": "ok", "failed": "bad", "rejected": "bad", "error": "bad"}
     output = escape(item["output"] or "No output recorded.")
     reason = escape(item["reason"] or "")
+    patch = ''
+    if item.get('diff'):
+        patch = '<details><summary>Attempt patch</summary><pre>' + escape(item['diff']) + '</pre></details>'
     return f"""<details name="attempts"{' open' if latest else ''}>
 <summary>Attempt {int(item['number'])}<span class="tag {color.get(checks, '')}">Checks · {escape(checks.title())}</span></summary>
 <div class="review"><pre>{output}</pre><div class="row">Review
 <span class="tag {color.get(review, '')}">{escape(review.title())}</span></div>
-<p class="reason">{reason}</p></div></details>"""
+<p class="reason">{reason}</p>{patch}</div></details>"""
 
 
 def _patch(diff):
@@ -110,6 +114,18 @@ def render(data: dict) -> str:
     attempts = data["attempts"]
     cards = "".join(_attempt(item, i == len(attempts) - 1) for i, item in enumerate(attempts))
     cards = cards or '<p class="empty">No attempts recorded.</p>'
+    if data.get('settings'):
+        settings = escape(json.dumps(data['settings'], indent=2))
+        cards += f'<details><summary>Run settings</summary><div class="review"><pre>{settings}</pre></div></details>'
+    publication = data.get('publication', {})
+    verdict = {'passed': 'Passed', 'failed': 'Failed', 'running': 'Running', 'error': 'Stopped'}[data['status']]
+    notice = ''
+    if passed and publication.get('status') in ('pending', 'failed'):
+        verdict = 'Patch ready'
+        message = 'Publication failed' if publication['status'] == 'failed' else 'Publication pending'
+        notice = f'<div class="review"><p>{message}</p><pre>{escape(publication.get("error", ""))}</pre></div>'
+    elif data.get('error'):
+        notice = '<div class="review"><pre>' + escape(data['error']) + '</pre></div>'
     title = escape(data["title"])
     url = data["pr"]
     link = ""
@@ -126,11 +142,11 @@ def render(data: dict) -> str:
 <body><main><header><i class="logo"></i><strong>Dev Factory</strong>
 <span class="mute">/ Community</span><span class="mode">{'Offline demo' if demo else 'Live run'}</span></header>
 <div class="hero"><span class="tag verdict {'ok' if passed else 'bad'}">
-<b aria-hidden="true">{'✓' if passed else '×'}</b>{'Passed' if passed else 'Failed'}</span>
+<b aria-hidden="true">{'✓' if passed else '…' if data['status'] == 'running' else '×'}</b>{verdict}</span>
 <h1>{title}</h1><div class="row meta"><span>{escape(data['source'])}</span>
 <span>Base <code title="{escape(data['base'])}">{escape(data['base'][:8])}</code></span>
 <span>{len(attempts)} {'attempt' if len(attempts) == 1 else 'attempts'}</span>
-<span>{data['elapsed']:.2f} s elapsed</span></div></div>
+<span>{data['elapsed']:.2f} s elapsed</span></div></div>{notice}
 <article><section><div class="bar"><h2>Verification</h2></div>{cards}</section>
 <section class="patch"><div class="bar"><h2>Final patch</h2>{button}</div>{_patch(diff)}</section></article>
 <footer><p>{note}</p>{link}</footer></main><script>{_JS}</script></body></html>"""

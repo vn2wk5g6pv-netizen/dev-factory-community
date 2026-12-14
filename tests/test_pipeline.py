@@ -25,7 +25,7 @@ class PipelineTest(unittest.TestCase):
         self.calls.append(feedback)
         return demo.propose(number)
 
-    def review(self, diff):
+    def review(self, work, diff):
         self.reviews.append(diff)
         return demo.review(diff)
 
@@ -43,7 +43,7 @@ class PipelineTest(unittest.TestCase):
         json.dumps(result)
 
     def test_failed_review_cannot_publish(self):
-        self.opts.update(reviewer=lambda diff:(False, 'keep the sign'),
+        self.opts.update(reviewer=lambda work, diff:(False, 'keep the sign'),
                          publish=lambda *_:self.fail('must not publish'))
         result = run(**self.opts)
         self.assertEqual(result['status'],'failed')
