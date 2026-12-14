@@ -17,3 +17,9 @@ DF_TEST_IMAGE=python:3.12-slim python3 -m unittest -v tests.test_container
 ```
 
 This exercises the demo candidates inside an actual container and checks that the first failure comes from the acceptance assertion.
+
+## Releasing
+
+Update the version in `pyproject.toml`, add the matching `## <version>` entry in `CHANGELOG.md`, and update the tagged install command in `README.md`. After the change reaches `main` and tests pass, CI builds the source distribution and wheel, checks the wheel in a fresh environment outside the checkout, then publishes a GitHub release with both files and `SHA256SUMS` at that exact commit. It does not publish to PyPI.
+
+An existing published version is skipped. An existing draft or a tag without a release stops publication for manual inspection; CI never replaces assets or moves an existing tag. If an upload is interrupted, inspect the draft on the repository's Releases page before attempting recovery.
