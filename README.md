@@ -1,5 +1,7 @@
 # Dev Factory Community
 
+[![CI](https://github.com/vn2wk5g6pv-netizen/dev-factory-community/actions/workflows/ci.yml/badge.svg)](https://github.com/vn2wk5g6pv-netizen/dev-factory-community/actions/workflows/ci.yml)
+
 **Give a coding agent one GitHub issue. Get a patch you can check.**
 
 Choose which source files the writer can edit and which tests it must pass. A second model reviews the diff against the original issue. You get a local report for both attempts and, if you ask for it, a draft pull request.
