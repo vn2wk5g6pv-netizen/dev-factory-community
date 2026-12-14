@@ -1,0 +1,47 @@
+name: First-run feedback
+description: Tell us what happened when you tried Community, including failed runs.
+title: "[First run] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a minimal public example. Do not include API keys, private source,
+        private issue text or unreviewed reports. The offline demo is scripted;
+        tell us whether you tried the demo or a real model run.
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Community version or commit, operating system, and Python version.
+      placeholder: "0.2.0, Ubuntu 24.04, Python 3.12"
+    validations:
+      required: true
+  - type: dropdown
+    id: run-type
+    attributes:
+      label: What did you try?
+      options:
+        - Installation
+        - Offline scripted demo
+        - Real issue with a model endpoint
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task and command
+      description: What were you trying to do? Include the command and a public issue URL if available. For a model run, include model IDs and the test image; omit credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+      description: Did installation or the run finish? Include the exit code or a short, reviewed error excerpt. If a patch was produced, did it solve your issue?
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What would help you use it again?
+      description: Tell us where you got stuck, or what would make a second run useful.

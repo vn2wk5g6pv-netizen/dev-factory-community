@@ -4,23 +4,36 @@
 
 **Give a coding agent one GitHub issue. Get a patch you can check.**
 
+Community is a CLI for developers and maintainers who already have tests for a small GitHub issue.
+
 Choose which source files the writer can edit, which files it can read for context and which tests it must pass. A second model reviews the diff and selected files against the original issue. You get a local report for both attempts and, if you ask for it, a draft pull request.
 
-[Try the demo](#try-the-demo) · [Use a real issue](#use-a-real-issue) · [How checks work](#how-checks-work) · [Security](SECURITY.md)
+[Install](#install) · [Try the demo](#try-the-demo) · [Use a real issue](#use-a-real-issue) · [How checks work](#how-checks-work) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ![Offline run. A test rejects a misplaced minus sign. A second patch passes all six tests.](docs/preview.gif)
 
-## Try the demo
+## Install
 
-You need Python 3.10+ and Git 2.28+ on Linux or macOS. The demo runs offline with the Python standard library. From this directory, run
+You need Python 3.10+ and Git 2.28+ on Linux or macOS. Install the tagged version in a virtual environment:
 
 ```sh
-python3 -m dfcommunity demo
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install "git+https://github.com/vn2wk5g6pv-netizen/dev-factory-community.git@v0.2.0"
+dev-factory --help
 ```
 
-Or install the command from a local copy with `python3 -m pip install .` inside a virtual environment. Run `dev-factory demo` from anywhere.
+Keep the environment active for the commands below. For a local source checkout, use `python3 -m pip install .` inside the environment instead.
 
-The task looks simple. Pad an integer with zeros so that `pad(-7, 3)` returns `"-07"`. The first candidate returns `"0-7"`. One of six tests catches it. The next candidate starts from the same commit and fixes the sign. The demo uses scripted patches and a rule-based reviewer. It creates a real Git repository and runs real Python tests. No model key, Docker daemon or GitHub account is needed.
+## Try the demo
+
+```sh
+dev-factory demo
+```
+
+**The demo uses scripted patches and a rule-based reviewer. It does not call an AI model.** It creates a real Git repository and runs real Python tests. No model key, Docker daemon or GitHub account is needed. From a source checkout, `python3 -m dfcommunity demo` also works without installation.
+
+The task looks simple. Pad an integer with zeros so that `pad(-7, 3)` returns `"-07"`. The first candidate returns `"0-7"`. One of six tests catches it. The next candidate starts from the same commit and fixes the sign.
 
 Open the printed **report.html** path in your browser. Expand attempt 1 to see the failing assertion. To reproduce the accepted change on a fresh example, run
 
@@ -86,6 +99,10 @@ If tests and review pass but GitHub publication fails, the command exits with co
 | 1 | No candidate passed both checks and review |
 | 2 | Input, environment or service error |
 | 130 | Interrupted by the user |
+
+## First real run
+
+Tried Community on your own issue? [Share the result](https://github.com/vn2wk5g6pv-netizen/dev-factory-community/issues/new?template=first-run.yml), whether the run passed or failed. Include the version, what you tried and what happened. Use a minimal example that you can share publicly; review the [data guidance](SECURITY.md) before attaching reports or logs.
 
 ## Contributing
 
