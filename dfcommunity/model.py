@@ -77,17 +77,26 @@ class Model:
             except (KeyError, IndexError, TypeError, ValueError) as exc:
                 raise ValueError('Expected one complete JSON reply from the model') from exc
 
-    def propose(self, task, work, allowed, feedback):
-        files = sources(work, allowed)
-        updates = self.request(self.writer, 'Implement the task narrowly. Return an object mapping '
-            'only changed file names to complete replacement strings, preserving line endings.',
-            {'task':task, 'files':files, 'previous_attempt':feedback})
+    def propose(self, task, work, allowed, feedback, context=()):
+        if set(allowed) & set(context):
+            raise ValueError('Editable files and read-only context must not overlap')
+        selected = sources(work, [*allowed, *context])
+        files = {name: selected[name] for name in allowed}
+        updates = self.request(self.writer, 'Implement the task narrowly. Only the files object is '
+            'editable; context is read-only. Return an object mapping only changed file names to '
+            'complete replacement strings, preserving line endings.',
+            {'task':task, 'files':files, 'previous_attempt':feedback,
+             'context':{name: selected[name] for name in context}})
         return make_patch(files, updates)
 
-    def review(self, task, diff):
+    def review(self, task, diff, *, context=None):
+        payload = {'task':task, 'diff':diff}
+        if context is not None:
+            payload['context'] = context
         verdict = self.request(self.reviewer, 'Independently review the patch against the task. '
+            'Use the supplied context if present. '
             'Reject missing requirements, unsafe edits or weakened tests. Return an object with '
-            'approved (boolean) and reason (short concrete string).', {'task':task,'diff':diff})
+            'approved (boolean) and reason (short concrete string).', payload)
         if (not isinstance(verdict, dict) or type(verdict.get('approved')) is not bool
                 or not isinstance(verdict.get('reason'), str) or not verdict['reason'].strip()):
             raise ValueError('Reviewer returned an incomplete verdict')
